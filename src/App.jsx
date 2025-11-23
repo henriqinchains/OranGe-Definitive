@@ -1,6 +1,57 @@
 import "./App.css";
+import { useEffect, useState } from "react";
+import api, { loginRequest, setAuthToken } from "./Services/APIService.js";
 
-function App() {
+export default function App() {
+  const [usuario, setUsuario] = useState("");
+  const [senha, setSenha] = useState("");
+  const [error, setError] = useState(null);
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    // Apenas para debug: listar usuários disponíveis
+    async function fetchUsers() {
+      try {
+        const res = await api.get("/users");
+        console.log("Usuarios:", res.data);
+      } catch (err) {
+        console.warn(
+          "Erro ao obter usuários:",
+          err.response?.data || err.message
+        );
+      }
+    }
+    fetchUsers();
+  }, []);
+
+  async function handleSubmit(event) {
+    event.preventDefault();
+    setError(null);
+    setLoading(true);
+
+    try {
+      const res = await loginRequest(usuario, senha);
+      const { token } = res.data ?? {};
+      if (!token) throw new Error("Token não recebido do servidor");
+
+      setAuthToken(token);
+
+      // ação pós-login (limpar forms / indicar sucesso no login)
+      console.log("Login bem‑sucedido:", res.data);
+      setUsuario("");
+      setSenha("");
+      alert("Login efetuado com sucesso");
+    } catch (err) {
+      console.error("Falha no login:", err.response?.data || err.message);
+      setError(
+        err.response?.data?.message ||
+          "Falha no login. Verifique usuário/senha."
+      );
+    } finally {
+      setLoading(false);
+    }
+  }
+
   return (
     <div className="login-container">
       <div className="login-panel">
@@ -9,13 +60,17 @@ function App() {
           <h1>OranGe</h1>
         </div>
         <h2>Bem-vindo!</h2>
-        <form>
+
+        <form onSubmit={handleSubmit}>
           <label htmlFor="usuario">Usuário</label>
           <input
             type="text"
             id="usuario"
             name="usuario"
             placeholder="Digite seu usuário"
+            value={usuario}
+            onChange={(e) => setUsuario(e.target.value)}
+            required
           />
 
           <label htmlFor="senha">Senha</label>
@@ -25,14 +80,19 @@ function App() {
               id="senha"
               name="senha"
               placeholder="Digite sua senha"
+              value={senha}
+              onChange={(e) => setSenha(e.target.value)}
+              required
             />
           </div>
 
-          <button type="submit">Entrar</button>
+          <button type="submit" disabled={loading}>
+            {loading ? "Entrando..." : "Entrar"}
+          </button>
+
+          {error && <p className="error">{error}</p>}
         </form>
       </div>
     </div>
   );
 }
-
-export default App;
