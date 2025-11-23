@@ -1,27 +1,28 @@
 import "./App.css";
 import { useEffect, useState } from "react";
-import api, { loginRequest, setAuthToken } from "./Services/APIService.js";
+import { loginRequest, setAuthToken } from "./Services/APIService.js";
+import Tasks from "./Tasks.jsx";
 
 export default function App() {
   const [usuario, setUsuario] = useState("");
   const [senha, setSenha] = useState("");
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [route, setRoute] = useState(window.location.hash || "#/" );
 
   useEffect(() => {
-    // Apenas para debug: listar usuários disponíveis
-    async function fetchUsers() {
-      try {
-        const res = await api.get("/users");
-        console.log("Usuarios:", res.data);
-      } catch (err) {
-        console.warn(
-          "Erro ao obter usuários:",
-          err.response?.data || err.message
-        );
-      }
+    function onHash() {
+      setRoute(window.location.hash || "#/" );
     }
-    fetchUsers();
+    window.addEventListener("hashchange", onHash);
+
+    const token = localStorage.getItem("token");
+    if (token && window.location.hash !== "#/tasks") {
+      window.location.hash = "#/tasks";
+      setRoute("#/tasks");
+    }
+
+    return () => window.removeEventListener("hashchange", onHash);
   }, []);
 
   async function handleSubmit(event) {
@@ -35,21 +36,26 @@ export default function App() {
       if (!token) throw new Error("Token não recebido do servidor");
 
       setAuthToken(token);
-
-      // ação pós-login (limpar forms / indicar sucesso no login)
-      console.log("Login bem‑sucedido:", res.data);
       setUsuario("");
       setSenha("");
-      alert("Login efetuado com sucesso");
+      window.location.hash = "#/tasks";
+      setRoute("#/tasks");
     } catch (err) {
       console.error("Falha no login:", err.response?.data || err.message);
-      setError(
-        err.response?.data?.message ||
-          "Falha no login. Verifique usuário/senha."
-      );
+      setError(err.response?.data?.message || "Falha no login. Verifique usuário/senha.");
     } finally {
       setLoading(false);
     }
+  }
+
+  function handleLogout() {
+    setAuthToken(null);
+    window.location.hash = "#/";
+    setRoute("#/" );
+  }
+
+  if (route === "#/tasks") {
+    return <Tasks onLogout={handleLogout} />;
   }
 
   return (

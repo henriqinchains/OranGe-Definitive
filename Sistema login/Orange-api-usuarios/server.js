@@ -26,6 +26,63 @@ app.get("/users", (req, res) => {
   res.json(users.map((u) => ({ login: u.login, password: u.password })));
 });
 
+// ----- TASKS (endpoints simples, em memória) -----
+// estrutura de task: { id, title, description, completed, owner }
+let nextTaskId = 1;
+const tasks = [
+  { id: nextTaskId++, title: "Tarefa de exemplo", description: "Uma tarefa seed", completed: false, owner: users[0].login },
+];
+
+// middleware simples para proteger rotas usando o token JWT
+function authenticateToken(req, res, next) {
+  const auth = req.headers["authorization"] || "";
+  const token = auth.startsWith("Bearer ") ? auth.slice(7) : null;
+  if (!token) return res.status(401).json({ message: "Token ausente" });
+  try {
+    const payload = jwt.verify(token, JWT_SECRET);
+    req.user = payload; // { login }
+    next();
+  } catch (err) {
+    return res.status(401).json({ message: "Token inválido" });
+  }
+}
+
+// listar tarefas do usuário autenticado
+app.get("/tasks", authenticateToken, (req, res) => {
+  const userTasks = tasks.filter((t) => t.owner === req.user.login);
+  res.json(userTasks);
+});
+
+// criar nova tarefa
+app.post("/tasks", authenticateToken, (req, res) => {
+  const { title, description } = req.body || {};
+  if (!title) return res.status(400).json({ message: "Título é obrigatório" });
+  const task = { id: nextTaskId++, title, description: description || "", completed: false, owner: req.user.login };
+  tasks.push(task);
+  res.status(201).json(task);
+});
+
+// atualizar tarefa (title/description/completed)
+app.put("/tasks/:id", authenticateToken, (req, res) => {
+  const id = Number(req.params.id);
+  const task = tasks.find((t) => t.id === id && t.owner === req.user.login);
+  if (!task) return res.status(404).json({ message: "Tarefa não encontrada" });
+  const { title, description, completed } = req.body || {};
+  if (title !== undefined) task.title = title;
+  if (description !== undefined) task.description = description;
+  if (completed !== undefined) task.completed = Boolean(completed);
+  res.json(task);
+});
+
+// remover tarefa
+app.delete("/tasks/:id", authenticateToken, (req, res) => {
+  const id = Number(req.params.id);
+  const idx = tasks.findIndex((t) => t.id === id && t.owner === req.user.login);
+  if (idx === -1) return res.status(404).json({ message: "Tarefa não encontrada" });
+  const removed = tasks.splice(idx, 1)[0];
+  res.json(removed);
+});
+
 // registrar usuário (POST /users)
 // app.post("/users", async (req, res) => {
 //   try {

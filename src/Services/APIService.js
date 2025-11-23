@@ -26,4 +26,23 @@ export function loginRequest(login, password) {
   return api.post("/users/login", { login, password });
 }
 
+// TASKS
+export function getTasks() {
+  return api.get("/tasks");
+}
+
+export function createTask(payload) {
+  // payload: { title, description }
+  return api.post("/tasks", payload);
+}
+
+export function updateTask(id, payload) {
+  // payload: { title?, description?, completed? }
+  return api.put(`/tasks/${id}`, payload);
+}
+
+export function deleteTask(id) {
+  return api.delete(`/tasks/${id}`);
+}
+
 export default api;
