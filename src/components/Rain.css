@@ -1,0 +1,51 @@
+.rain {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+
+  z-index: -10;
+
+  overflow: hidden;
+}
+
+.rain .drop {
+  position: absolute;
+  top: -140px;
+
+  display: block;
+
+  background-image: url("src/images/OrangeLogo.png");
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+
+  filter: blur(0.6px);
+
+  transform-origin: center;
+  will-change: transform, opacity;
+
+  animation-name: fall-rotate;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+@keyframes fall-rotate {
+  0% {
+    transform: translateY(-140px) rotate(var(--rot-start, 0deg));
+    opacity: 0;
+  }
+
+  10% {
+    opacity: 1;
+  }
+
+  70% {
+    opacity: 1;
+  }
+
+  100% {
+    transform: translateY(110vh)
+      rotate(calc(var(--rot-start, 0deg) + var(--rot-delta, 0deg)));
+    opacity: 0;
+  }
+}

@@ -1,72 +1,69 @@
-.login-container {
-  height: 100vh;
-  background: linear-gradient(to right, #ff7e5f, #feb47b);
-  display: flex;
-  justify-content: center;
-  align-items: center;
+body {
   font-family: "Segoe UI", sans-serif;
+  margin: 0;
+  background: linear-gradient(to right, #ff7e5f, #feb47b);
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  position: relative;
+  z-index: 1;
+  overflow-x: hidden;
+  overflow-y: hidden;
 }
 
-.login-panel {
-  background-color: white;
+#login-container {
+  height: 100vh;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: transparent;
+  position: center;
+  z-index: 5;
+}
+
+#login-panel {
+  width: 320px;
+  max-width: 420px;
+  text-align: center;
+  background: rgba(245, 245, 245, 0.85);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   padding: 40px;
   border-radius: 12px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-  width: 320px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+  position: center;
+  z-index: 10;
+}
+
+.app {
+  max-width: 600px;
+  margin: 30px auto;
+  background-color: rgb(245, 245, 245);
+  padding: 20px 30px;
+  border-radius: 12px;
+
+  position: relative;
+  z-index: 5;
+}
+
+h1 {
   text-align: center;
 }
 
-.logo {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-bottom: 20px;
-}
-
-.logo img {
-  width: 50px;
-  height: 40px;
-  margin: 0px;
-}
-
-.logo h1 {
-  font-size: 24px;
-  font-weight: bold;
-  color: #333;
-  margin: 10px 0 0 0;
-  margin-right: 7px;
-}
-
 h2 {
-  margin-bottom: 20px;
-  color: #ff7e5f;
+  margin-bottom: 10px;
 }
 
-form {
-  display: flex;
-  flex-direction: column;
-  gap: 15px;
-}
-
-label {
-  text-align: left;
-  font-weight: 500;
-  color: #555;
+p {
+  margin: 10px 0;
 }
 
 input {
-  padding: 10px;
-  border: 1px solid #ccc;
-  border-radius: 6px;
-}
-
-.password-field {
-  position: relative;
-}
-
-.password-field input {
-  width: 100%;
-  padding-right: 35px;
   box-sizing: border-box;
 }
 
@@ -74,13 +71,14 @@ button {
   background-color: #ff7e5f;
   color: white;
   border: none;
-  padding: 12px;
-  border-radius: 6px;
-  font-weight: bold;
+  padding: 8px 10px;
+  border-radius: 5px;
   cursor: pointer;
-  transition: background-color 0.3s ease;
+  opacity: 0.9;
+  transition: 0.3s;
+  display: flex;
 }
 
 button:hover {
-  background-color: #e76e50;
+  opacity: 1;
 }

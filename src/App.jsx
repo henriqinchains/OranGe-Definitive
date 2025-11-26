@@ -1,7 +1,8 @@
-import "./App.css";
 import { useEffect, useState } from "react";
 import { loginRequest, setAuthToken } from "./Services/APIService.js";
 import Tasks from "./Tasks.jsx";
+import "./App.css";
+import RainBackground from "./components/RainBackground";
 
 export default function App() {
   const [usuario, setUsuario] = useState("");
@@ -62,45 +63,48 @@ export default function App() {
   }
 
   return (
-    <div className="login-container">
-      <div className="login-panel">
-        <div className="logo">
-          <img src="src\images\OrangeLogo.png" alt="OranGe logo" />
-          <h1>OranGe</h1>
-        </div>
-        <h2>Bem-vindo!</h2>
+    <div className="page">
+      <RainBackground />
+      <div id="login-container" className="login-container">
+        <div id="login-panel" className="login-panel">
+          <div className="logo">
+            <img src="src\images\OrangeLogo.png" alt="OranGe logo" />
+            <h1>OranGe</h1>
+          </div>
+          <h2>Bem-vindo!</h2>
 
-        <form onSubmit={handleSubmit}>
-          <label htmlFor="usuario">Usuário</label>
-          <input
-            type="text"
-            id="usuario"
-            name="usuario"
-            placeholder="Digite seu usuário"
-            value={usuario}
-            onChange={(e) => setUsuario(e.target.value)}
-            required
-          />
-
-          <label htmlFor="senha">Senha</label>
-          <div className="password-field">
+          <form onSubmit={handleSubmit}>
+            <label htmlFor="usuario">Usuário</label>
             <input
-              type="password"
-              id="senha"
-              name="senha"
-              placeholder="Digite sua senha"
-              value={senha}
-              onChange={(e) => setSenha(e.target.value)}
+              type="text"
+              id="usuario"
+              name="usuario"
+              placeholder="Digite seu usuário"
+              value={usuario}
+              onChange={(e) => setUsuario(e.target.value)}
               required
             />
-          </div>
 
-          <button type="submit" disabled={loading}>
-            {loading ? "Entrando..." : "Entrar"}
-          </button>
+            <label htmlFor="senha">Senha</label>
+            <div className="password-field">
+              <input
+                type="password"
+                id="senha"
+                name="senha"
+                placeholder="Digite sua senha"
+                value={senha}
+                onChange={(e) => setSenha(e.target.value)}
+                required
+              />
+            </div>
 
-          {error && <p className="error">{error}</p>}
-        </form>
+            <button type="submit" disabled={loading}>
+              {loading ? "Entrando..." : "Entrar"}
+            </button>
+
+            {error && <p className="error">{error}</p>}
+          </form>
+        </div>
       </div>
     </div>
   );
